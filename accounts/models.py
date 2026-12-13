@@ -3,6 +3,7 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 # from phonenumber_field.modelfields import PhoneNumberField
 # Create your models here.
+from django.conf import settings
 class UserManger(BaseUserManager):
     def create_user(self,phone,password=None, **extra_fields):
        if not phone:
@@ -60,3 +61,31 @@ class OTP(models.Model):
         return str(random.randint(100000, 999999))
     def __str__(self):
         return f"OTP for {self.user.phone} - {self.code}"
+class UserProfile(models.Model):
+    class Gender(models.TextChoices):
+        MALE='male','Male'
+        FEMEALE='female','Female',
+        OTHER='other','Other'
+        NOTE_SPECIFIED='تعیین نشده'
+    user=models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE)
+        
+    first_name=models.CharField(verbose_name="نام",max_length=60,blank=False)
+    last_name=models.CharField(verbose_name="نام خانوادگی",max_length=100,blank=False)
+    avatar=models.ImageField(verbose_name="تصویر",
+        upload_to="user/avatar/",
+        blank=True,
+        null=True
+    )
+    gender=models.CharField(verbose_name="جنسیت",
+        max_length=20,
+        choices=Gender.choices,
+        default=Gender.NOTE_SPECIFIED
+    )
+    bio=models.TextField(verbose_name="بیوگرافی",max_length=500,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
+    class Meta:
+        verbose_name="پروفایل کاربری"
+        verbose_name_plural="پروفایل کاربران"
