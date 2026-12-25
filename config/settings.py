@@ -41,8 +41,10 @@ INSTALLED_APPS = [
     'accounts',
     # "phonenumber_field",
     'rest_framework',
+    'drf_spectacular',
    
     'rest_framework_simplejwt',
+    'drf_spectacular_sidecar',
 ]
 
 MIDDLEWARE = [
@@ -88,10 +90,24 @@ DATABASES = {
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        
     ),
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',)
- 
+        'rest_framework.permissions.IsAuthenticated',),
+ 'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'سیستم ارزیابی پروژه دانشجویان',
+    'DESCRIPTION': 'این پروژه برای بررسی و امتیازدهی پروژه های دانشجویان طراحی شده',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    # OTHER SETTINGS
+}
+SPECTACULAR_SETTINGS = {
+    'SWAGGER_UI_DIST': 'SIDECAR',  # shorthand to use the sidecar instead
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'REDOC_DIST': 'SIDECAR',
+    # OTHER SETTINGS
 }
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
