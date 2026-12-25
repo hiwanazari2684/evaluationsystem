@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.contrib.auth import get_user_model
 from rest_framework.views import APIView
+
 from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.response import Response
 
@@ -9,9 +10,12 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.models import OTP, UserProfile
 from accounts.serializers import RequstOTPSerializer, UserProfileSerializer, VerifyOTPSerializer
 # Create your views here.
+from drf_spectacular.utils import extend_schema
 User = get_user_model()
 class RequestOTPView(APIView):
     permission_classes = [AllowAny]
+    authentication_classes=[]
+    @extend_schema(request=RequstOTPSerializer)
     def post(self, request):
        serializer = RequstOTPSerializer(data=request.data)
        serializer.is_valid(raise_exception=True) 
@@ -30,7 +34,10 @@ class RequestOTPView(APIView):
             return Response({'message': 'OTP sent successfully', 'otp': code})
        return Response({'message': 'Otp or create user fail',},status=500)
 class VerifyOTPView(APIView):
-    permission_classes = [AllowAny]
+    # permission_classes = [AllowAny]
+    authentication_classes=[]
+    permission_classes=[AllowAny]
+    @extend_schema(request=VerifyOTPSerializer)
     def post(self, request):
         serializer = VerifyOTPSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

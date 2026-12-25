@@ -100,7 +100,7 @@ SPECTACULAR_SETTINGS = {
     'TITLE': 'سیستم ارزیابی پروژه دانشجویان',
     'DESCRIPTION': 'این پروژه برای بررسی و امتیازدهی پروژه های دانشجویان طراحی شده',
     'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
+    'SERVE_INCLUDE_SCHEMA': True,
     # OTHER SETTINGS
 }
 SPECTACULAR_SETTINGS = {
