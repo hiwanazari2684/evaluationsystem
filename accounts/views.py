@@ -1,12 +1,13 @@
 from django.shortcuts import render
 from django.contrib.auth import get_user_model
 from rest_framework.views import APIView
+from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.response import Response
 
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
-from accounts.models import OTP
-from accounts.serializers import RequstOTPSerializer, VerifyOTPSerializer
+from accounts.models import OTP, UserProfile
+from accounts.serializers import RequstOTPSerializer, UserProfileSerializer, VerifyOTPSerializer
 # Create your views here.
 User = get_user_model()
 class RequestOTPView(APIView):
@@ -22,6 +23,7 @@ class RequestOTPView(APIView):
            user.set_unusable_password()
            user.save()
            OTP.objects.update_or_create(user=user, defaults={'code': code, 'is_used': False,})
+           print(code)
            return Response({'message': 'OTP sent successfully', 'otp': code})
        if user is not None:
             OTP.objects.update_or_create(user=user, defaults={'code': code, 'is_used': False},)
@@ -60,3 +62,11 @@ class VerifyOTPView(APIView):
                             return Response({'error': 'Invalid or expired OTP'}, status=400)
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=404)
+class UserProfileView(RetrieveUpdateAPIView):
+    permission_classes=[
+        IsAuthenticated
+    ]
+    serializer_class=UserProfileSerializer
+    def get_object(self):
+        profile,created=UserProfile.objects.get_or_create(user=self.request.user)
+        return profile

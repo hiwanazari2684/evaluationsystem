@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-_n8c9=7=r2*t3gcc#*_22)8&)%n+x_^v)wma(9g*zb@s+_k@xy
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'accounts',
-    "phonenumber_field",
+    # "phonenumber_field",
     'rest_framework',
    
     'rest_framework_simplejwt',
