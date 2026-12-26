@@ -84,6 +84,7 @@ class UserProfile(models.Model):
         default=Gender.NOTE_SPECIFIED
     )
     bio=models.TextField(verbose_name="بیوگرافی",max_length=500,blank=True)
+    student_id=models.CharField(verbose_name="شماره دانشجویی",max_length=20,blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
     class Meta:
