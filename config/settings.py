@@ -45,6 +45,7 @@ INSTALLED_APPS = [
    
     'rest_framework_simplejwt',
     'drf_spectacular_sidecar',
+    'academics'
 ]
 
 MIDDLEWARE = [
@@ -137,7 +138,7 @@ AUTH_USER_MODEL = 'accounts.User'
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fa-ir'
 
 TIME_ZONE = 'Asia/Tehran'
 

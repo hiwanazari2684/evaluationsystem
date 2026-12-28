@@ -34,6 +34,11 @@ class UserManger(BaseUserManager):
         return user
 
 class User(AbstractUser):
+    class Role(models.TextChoices):
+        STUDENT="student","دانشجو"
+        INSTRUCTOR="instructor","مدرس"
+        ADMIN="admin","ادمین"
+    role=models.CharField(max_length=20,choices=Role.choices,default=Role.STUDENT)
 
     phone=models.CharField(max_length=15,unique=True,null=True,blank=True)
     is_verified=models.BooleanField(default=False)
@@ -87,6 +92,8 @@ class UserProfile(models.Model):
     student_id=models.CharField(verbose_name="شماره دانشجویی",max_length=20,blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} "
     class Meta:
         verbose_name="پروفایل کاربری"
         verbose_name_plural="پروفایل کاربران"
