@@ -42,10 +42,10 @@ INSTALLED_APPS = [
     # "phonenumber_field",
     'rest_framework',
     'drf_spectacular',
-   
     'rest_framework_simplejwt',
     'drf_spectacular_sidecar',
-    'academics'
+    'academics',
+    'projects',
 ]
 
 MIDDLEWARE = [
