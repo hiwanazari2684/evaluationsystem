@@ -20,3 +20,5 @@ class UserProfileSerializer(serializers.ModelSerializer):
         model=UserProfile
         fields=["id","phone","first_name","last_name","avatar","gender","bio"]
         read_only_fields=["id","phone"]
+    def get_full_name(self, obj):
+        return f"{obj.first_name} {obj.last_name}"

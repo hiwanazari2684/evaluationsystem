@@ -69,12 +69,12 @@ class OTP(models.Model):
 class UserProfile(models.Model):
     class Gender(models.TextChoices):
         MALE='male','Male'
-        FEMEALE='female','Female',
+        FEMALE='female','Female',
         OTHER='other','Other'
         NOTE_SPECIFIED='تعیین نشده'
     user=models.OneToOneField(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE)
+        on_delete=models.CASCADE,related_name='profile')
         
     first_name=models.CharField(verbose_name="نام",max_length=60,blank=False)
     last_name=models.CharField(verbose_name="نام خانوادگی",max_length=100,blank=False)
