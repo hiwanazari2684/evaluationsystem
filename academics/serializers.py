@@ -19,24 +19,31 @@ class CourseSerializer(serializers.ModelSerializer):
         model = Course
         fields = '__all__'
 
+
 class ClassCourseSerializer(serializers.ModelSerializer):
+    course=CourseSerializer()
     class Meta:
         model = ClassCourse
         fields = '__all__'
-
+class CustomClassCourseSerializer(serializers.ModelSerializer):
+    course=serializers.CharField(source='course.title',read_only=True)
+    class Meta:
+        model = ClassCourse
+        fields = ['id','name','course']
+        read_only_fields=['course']
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
-    student_name=serializers.CharField(source='student.get_full_name', read_only=True)
-    student_username=serializers.CharField(source='student.username', read_only=True)
+    # student_name=serializers.CharField(source='student.get_full_name', read_only=True)
+    # student_username=serializers.CharField(source='student.username', read_only=True)
+    class_course_id=serializers.PrimaryKeyRelatedField(
+        queryset=ClassCourse.objects.all(),
+        write_only=True
+    )
+    class_course=CustomClassCourseSerializer()
     class Meta:
         model = CourseEnrollment
-        fields = [
-            'id',
-            'student',
-            'student_name',
-            'student_username',
-            'status',
-            'enrolled_at'
-        ]
+        fields = "__all__"
+        
+        read_only_fields=['student']
     def validate_student(self,student):
         if student.role != User.Role.STUDENT:
             raise serializers.ValidationError("فقط دانشجویان می توانند ثبت نام کنند.")

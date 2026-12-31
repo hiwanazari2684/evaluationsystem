@@ -1,4 +1,4 @@
-from datetime import timezone
+from django.utils import timezone
 
 from django.db.models import Q
 from rest_framework.decorators import action
@@ -23,15 +23,17 @@ class ProjectViewSet(viewsets.ModelViewSet):
         if is_admin(user):
             return queryset
         if user.role==user.Role.STUDENT:
-            return queryset.filter(memberships__student=user)
+            return queryset.filter(Q(memberships__student=user) |Q( owner=user))
         if user.role==user.Role.INSTRUCTOR:
             return queryset.filter(classroom__instructor=user)
         return queryset.none()
     def perform_create(self, serializer):
         user = self.request.user
         if user.role==user.Role.STUDENT:
-            serializer.save(owner=user,status=Project.Status.PENDING_ACTIVATION,
-                            submitted_at=timezone.now())
+            project=Project.objects.filter(owner=user)
+            if  project is None:
+                serializer.save(owner=user,status=Project.Status.PENDING_ACTIVATION,
+                                submit_at=timezone.now())
         if user.role==user.Role.INSTRUCTOR:
             raise PermissionError("شما به عنوان استاد اجازه ایجاد پروژه را ندارید.")
         if is_admin(user):

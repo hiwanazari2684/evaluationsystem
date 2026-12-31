@@ -6,6 +6,8 @@ from academics.models import AcademicTerm, ClassCourse, Course, CourseEnrollment
 from academics.permissions import IsAdminOrReadonly
 from academics.serializers import AcademicTermSerializer, ClassCourseSerializer, CourseEnrollmentSerializer, CourseSerializer
 from rest_framework.exceptions import ValidationError, PermissionDenied
+from django.db import transaction
+from accounts.models import User
 # Create your views here.
 class AcademicTerViewSet(viewsets.ModelViewSet):
     serializer_class=AcademicTermSerializer
@@ -24,19 +26,19 @@ class ClassCourseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user=self.request.user
         queryset=ClassCourse.objects.select_related('course','term','instructor')
-        if user.role=='admin' or user.is_superuser:
-            return queryset
+        # if user.role=='admin' or user.is_superuser:
+        #     return queryset
 
-        if user.role=='instructor':
+        # if user.role=='instructor':
 
-            return queryset.filter(instructor=user)
-        if user.role=='student':
-            return queryset.filter(
-                enrollments__students=user,
-                enrollments__status='active'
+        #     return queryset.filter(instructor=user)
+        # # if user.role=='student':
+        # #     return queryset.filter(
+        # #         enrollments__students=user,
+        # #         enrollments__status='active'
 
-            ).distinct()
-        return queryset.none()
+        # #     ).distinct()
+        return queryset
     @action(detail=True, methods=['get'], url_path='students', url_name='students')
     def students(self,request,pk=None):
         classroom=self.get_object()
@@ -52,7 +54,7 @@ class CourseEnrollmentViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user=self.request.user
         queryset=CourseEnrollment.objects.select_related('student','class_course',
-                                                         'class_course__course','class_course__instructor','class_course__term')
+                                                         'class_course__course','class_course__instructor','class_course__term').order_by('course')
         if user.role=='admin' or user.is_superuser:
             return queryset
         if user.role=='instructor':
@@ -64,25 +66,27 @@ class CourseEnrollmentViewSet(viewsets.ModelViewSet):
         serializer=self.get_serializer(data=request.data)
 
         serializer.is_valid(raise_exception=True)
-        classroom=serializer.validated_data['class_course']
-        student=serializer.validated_data['student']
+        classroom=serializer.validated_data['class_course_id']
+        # print(classroom)
+        # student=serializer.validated_data['student']
         user=request.user
-        if not (user.is_superuser or user.role=='admin' or( userlrole==User.Role.INSTRUCTOR and classroom.instructor_id==user.id)):
-            return Response({'detail':'شما اجازه ثبت نام برای این دانشجو را ندارید.'},status=403)
+        print(user.id)
+        # if not (user.is_superuser or user.role=='admin' or( user.role==User.Role.INSTRUCTOR and classroom.instructor_id==user.id)):
+        #     return Response({'detail':'شما اجازه ثبت نام برای این دانشجو را ندارید.'},status=403)
         try:
             with transaction.atomic():
-                enrollment,create=CourseEnrollment.objects.create(
-                    student=student,
-                    class_course=classroom,
+                enrollment,create=CourseEnrollment.objects.get_or_create(
+                    student=user,
+                    class_course=classroom.id,
                     status='active'
                 )
                 if not create:
                     if enrollment.status=='active':
-                        return ValidationError({'detail':'دانشجو قبلا در این کلاس ثبت نام شده است.'})
+                       raise ValidationError({'detail':'دانشجو قبلا در این کلاس ثبت نام شده است.'})
                     enrollment.status='active'
                     enrollment.save()
-        except DjangoValidationError as e:
-            return Response({'detail':str(e)},status=400)
+        except ValidationError as e:
+            raise  ValidationError({'detail':str(e)})
         output_serializer=self.get_serializer(enrollment)
         return Response(output_serializer.data,status=201)
     def update(self, request, *args, **kwargs):
@@ -101,6 +105,6 @@ class CourseEnrollmentViewSet(viewsets.ModelViewSet):
         user=request.user
         if user.role!='student':
             return Response({'detail':'فقط دانشجویان می توانند ثبت نام های خود را مشاهده کنند.'},status=403)
-        enrollments=CourseEnrollment.objects.filter(students=user).select_related('class_course','class_course__course','class_course__instructor','class_course__term')
+        enrollments=CourseEnrollment.objects.filter(student=user).select_related('class_course','class_course__course','class_course__instructor','class_course__term')
         serializer=self.get_serializer(enrollments,many=True)
         return Response(serializer.data)
